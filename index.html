@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peso, odografa e zavorra — Meccanica del Volo Librato</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & PALETTE EDITORIALE (FONDO AVORIO, TESTO SCURO, ACCENTO BLU AVIO)
+       ========================================================================== */
+    :root {
+      --bg-ivory: #faf8f3;
+      --bg-card: #ffffff;
+      --bg-card-alt: #f3efe6;
+      --bg-inset: #ebe5d8;
+      --text-primary: #182026;
+      --text-secondary: #424f5a;
+      --text-muted: #5c6b77;
+      --accent: #184e77;
+      --accent-hover: #0f3654;
+      --accent-soft: #e3eef6;
+      --accent-warm: #9e3d22;
+      --accent-warm-soft: #f9ebe7;
+      --accent-green: #1e6049;
+      --accent-green-soft: #e6f2ed;
+      --border-light: #dcd5c7;
+      --border-strong: #b8ae9c;
+      --focus-ring: #d95d39;
+      --shadow-sm: 0 2px 6px rgba(24, 32, 38, 0.05);
+      --shadow-md: 0 8px 24px rgba(24, 32, 38, 0.08);
+      --shadow-lg: 0 16px 40px rgba(24, 32, 38, 0.16);
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", Times, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --transition-speed: 0.22s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      background-color: var(--bg-ivory);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       ACCESSIBILITÀ & FOCUS VISIBILE
+       ========================================================================== */
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 1rem;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      z-index: 1000;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      top: 1rem;
+    }
+
+    /* ==========================================================================
+       LAYOUT GENERALE E TIPOGRAFIA EDITORIALE
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    header.editorial-header {
+      border-bottom: 2px solid var(--border-strong);
+      padding: 2.5rem 0 2rem;
+      background: linear-gradient(180deg, #f4f0e6 0%, var(--bg-ivory) 100%);
+    }
+
+    .meta-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-bottom: 0.85rem;
+      border: 1px solid rgba(24, 78, 119, 0.2);
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4.5vw, 3.15rem);
+      line-height: 1.15;
+      color: var(--text-primary);
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.015em;
+    }
+
+    .subtitle {
+      font-size: clamp(1.05rem, 2vw, 1.25rem);
+      color: var(--text-secondary);
+      max-width: 78ch;
+      margin-bottom: 1.5rem;
+    }
+
+    .context-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-light);
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+    .context-bar span strong {
+      color: var(--text-primary);
+    }
+
+    /* Barra di navigazione rapida */
+    nav.quick-nav {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-list {
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+      padding: 0.65rem 0;
+      list-style: none;
+      scrollbar-width: thin;
+    }
+    .nav-list a {
+      display: inline-block;
+      white-space: nowrap;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background var(--transition-speed), color var(--transition-speed);
+    }
+    .nav-list a:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    main {
+      padding: 2.5rem 0 4rem;
+    }
+
+    section.block-section {
+      margin-bottom: 3.5rem;
+    }
+
+    .section-header {
+      margin-bottom: 1.5rem;
+    }
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 3vw, 2.1rem);
+      color: var(--text-primary);
+      line-height: 1.25;
+      margin-top: 0.2rem;
+    }
+
+    /* ==========================================================================
+       SEZIONI DIDATTICHE: GRIGLIA CARD CON SINTESI VISIBILE + APPROFONDIMENTO
+       ========================================================================== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .didactic-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform var(--transition-speed), box-shadow var(--transition-speed), border-color var(--transition-speed);
+    }
+    .didactic-card:hover {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .card-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.75rem;
+      width: fit-content;
+    }
+
+    .didactic-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.3rem;
+      color: var(--text-primary);
+      margin-bottom: 0.65rem;
+      line-height: 1.3;
+    }
+
+    .card-synthesis {
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .formula-highlight {
+      background: var(--bg-card-alt);
+      border-left: 4px solid var(--accent);
+      padding: 0.85rem 1rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-bottom: 1.1rem;
+      font-size: 1.02rem;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .card-diagram-thumb {
+      background: #fdfcfa;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .source-ref {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      font-style: italic;
+    }
+
+    .btn-expand {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: var(--accent);
+      color: #ffffff;
+      border: 2px solid var(--accent);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition-speed), border-color var(--transition-speed);
+    }
+    .btn-expand:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* Nota critica sulle fonti (trasparenza scientifica) */
+    .source-note-box {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      margin-top: 1.5rem;
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+    }
+    .source-note-box strong {
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       MODALE DI APPROFONDIMENTO RIGOROSO (ACCESSIBILE, ESC + FOCUS TRAP)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 32, 38, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+      overflow-y: auto;
+    }
+    .modal-backdrop[aria-hidden="false"] {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      width: 100%;
+      max-width: 840px;
+      max-height: 90vh;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 1.25rem 1.75rem;
+      background: var(--bg-card-alt);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .modal-header h3 {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      line-height: 1.25;
+    }
+
+    .btn-close-modal {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.8rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-close-modal:hover {
+      background: var(--accent-warm-soft);
+      color: var(--accent-warm);
+      border-color: var(--accent-warm);
+    }
+
+    .modal-body {
+      padding: 1.75rem;
+      overflow-y: auto;
+    }
+
+    .detail-block {
+      margin-bottom: 1.5rem;
+    }
+    .detail-block h4 {
+      font-size: 1.05rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-family: var(--font-mono);
+      margin-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 0.25rem;
+    }
+
+    .formula-box-rigorous {
+      background: var(--bg-ivory);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.1rem;
+      margin: 0.75rem 0;
+      font-size: 1.05rem;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @media (max-width: 540px) {
+      .container {
+        padding: 0 0.85rem;
+      }
+      .didactic-card, .sim-wrapper, .quiz-container {
+        padding: 1.1rem;
+      }
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .formula-highlight, .formula-box-rigorous {
+        padding: 0.7rem 0.75rem;
+        font-size: 0.92rem;
+      }
+      math {
+        font-size: 0.96em;
+      }
+      .modal-header {
+        padding: 1rem 1.1rem;
+      }
+      .modal-body {
+        padding: 1.1rem;
+      }
+    }
+
+    .symbols-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0;
+      font-size: 0.92rem;
+    }
+    .symbols-table th, .symbols-table td {
+      border: 1px solid var(--border-light);
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+    }
+    .symbols-table th {
+      background: var(--bg-card-alt);
+      font-weight: 700;
+    }
+
+    .worked-example {
+      background: var(--accent-green-soft);
+      border: 1px solid rgba(30, 96, 73, 0.25);
+      border-left: 4px solid var(--accent-green);
+      border-radius: var(--radius-sm);
+      padding: 1.1rem 1.25rem;
+    }
+    .worked-example h5 {
+      font-size: 1rem;
+      color: var(--accent-green);
+      margin-bottom: 0.45rem;
+    }
+
+    /* ==========================================================================
+       SIMULAZIONE INTERATTIVA IN TEMPO REALE (ODOGRAFA, PESO/ZAVORRA E VENTO)
+       ========================================================================== */
+    .sim-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sim-controls {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+    }
+
+    .control-group {
+      margin-bottom: 1.25rem;
+    }
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+    .control-label-row label {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text-primary);
+    }
+    .control-value {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--accent);
+      background: var(--bg-card);
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .control-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .btn-preset {
+      padding: 0.45rem 0.75rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+    .btn-preset:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .sim-visual {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .svg-stage {
+      background: #fdfcfa;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+      width: 100%;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .kpi-card {
+      background: var(--bg-ivory);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+    }
+    .kpi-card.highlight {
+      background: var(--accent-soft);
+      border-color: rgba(24, 78, 119, 0.3);
+    }
+    .kpi-title {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      display: block;
+    }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 0.15rem;
+      display: block;
+    }
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .model-limits {
+      margin-top: 1.25rem;
+      padding: 1rem 1.25rem;
+      background: var(--bg-card-alt);
+      border-radius: var(--radius-sm);
+      border-left: 4px solid var(--accent-warm);
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       MINI-QUIZ DI VERIFICA CON FEEDBACK IMMEDIATO
+       ========================================================================== */
+    .quiz-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quiz-progress {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-light);
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .quiz-question-card {
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px dashed var(--border-light);
+    }
+    .quiz-question-card:last-of-type {
+      border-bottom: none;
+      margin-bottom: 0.5rem;
+      padding-bottom: 0;
+    }
+
+    .quiz-q-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text-primary);
+      margin-bottom: 0.85rem;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .quiz-opt-btn {
+      text-align: left;
+      padding: 0.75rem 1rem;
+      background: var(--bg-ivory);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background var(--transition-speed), border-color var(--transition-speed);
+    }
+    .quiz-opt-btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .quiz-opt-btn.correct {
+      background: var(--accent-green-soft);
+      border-color: var(--accent-green);
+      color: #0f3d2e;
+      font-weight: 600;
+    }
+    .quiz-opt-btn.wrong {
+      background: var(--accent-warm-soft);
+      border-color: var(--accent-warm);
+      color: #6b2210;
+    }
+
+    .quiz-feedback {
+      margin-top: 0.75rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      display: none;
+    }
+    .quiz-feedback.visible {
+      display: block;
+    }
+    .quiz-feedback.ok {
+      background: var(--accent-green-soft);
+      border-left: 4px solid var(--accent-green);
+      color: #133b2d;
+    }
+    .quiz-feedback.ko {
+      background: var(--accent-warm-soft);
+      border-left: 4px solid var(--accent-warm);
+      color: #5e1f0e;
+    }
+
+    /* ==========================================================================
+       FOOTER E RIFERIMENTI BIBLIOGRAFICI
+       ========================================================================== */
+    footer.editorial-footer {
+      background: var(--bg-card-alt);
+      border-top: 2px solid var(--border-strong);
+      padding: 2.25rem 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+    footer h3 {
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+    footer a {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    math {
+      font-family: Cambria, "Times New Roman", serif;
+      font-size: 1.06em;
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Salta al contenuto principale</a>
+
+  <!-- INTESTAZIONE EDITORIALE -->
+  <header class="editorial-header">
+    <div class="container">
+      <span class="meta-tag">Meccanica del Volo • Triennio Costruzioni Aeronautiche</span>
+      <h1>Peso, odografa e zavorra</h1>
+      <p class="subtitle">
+        Analisi completa del volo librato senza propulsione: dalle equazioni di equilibrio e dagli assetti caratteristici alla dilatazione omotetica della curva odografa al variare del peso (<math><msub><mi>W</mi><mn>2</mn></msub><mo>&gt;</mo><msub><mi>W</mi><mn>1</mn></msub></math>), fino all’impiego della zavorra d’acqua in presenza di vento e correnti ascensionali.
+      </p>
+      <div class="context-bar" role="contentinfo">
+        <span><strong>Istituto:</strong> ITI “Ettore Majorana”, Somma Vesuviana (NA)</span>
+        <span><strong>Indirizzo:</strong> Trasporti e Logistica — Costruzioni Aeronautiche</span>
+        <span><strong>Studente:</strong> Samotiy Alessandro — A.S. 2026/2027</span>
+        <span><strong>Fonte primaria:</strong> Prof. Ing. Biagio Raucci, <em>Il volo librato</em></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVIGAZIONE RAPIDA -->
+  <nav class="quick-nav" aria-label="Indice delle sezioni">
+    <div class="container">
+      <ul class="nav-list">
+        <li><a href="#sezioni-didattiche">1. Quadro Teorico &amp; Dimostrazioni (5 sezioni)</a></li>
+        <li><a href="#simulazione">2. Simulatore Interattivo Odografa &amp; Zavorra</a></li>
+        <li><a href="#verifica-quiz">3. Mini-Quiz di autoverifica</a></li>
+        <li><a href="#fonti-note">4. Fonti &amp; Note metodologiche</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main id="main-content" class="container">
+
+    <!-- ========================================================================
+         SEZIONE 1: LE 5 SEZIONI DIDATTICHE (SINTESI + MODALI DI APPROFONDIMENTO)
+         ======================================================================== -->
+    <section id="sezioni-didattiche" class="block-section" aria-labelledby="titolo-sezioni">
+      <div class="section-header">
+        <span class="section-kicker">Percorso strutturato • Sintesi e approfondimenti rigorosi</span>
+        <h2 id="titolo-sezioni">Equilibrio del volo librato, omotetia dell’odografa e gestione della zavorra</h2>
+      </div>
+
+      <div class="cards-grid">
+
+        <!-- SEZIONE 1: EQUILIBRIO, ANGOLO DI PLANATA E AUTONOMIA IN ARIA CALMA -->
+        <article class="didactic-card">
+          <div>
+            <span class="card-badge">Sezione 1 • Fondamenti</span>
+            <h3>Equazioni di equilibrio, angolo di planata ed efficienza</h3>
+            <p class="card-synthesis">
+              Nel volo librato (<math><mi>T</mi><mo>=</mo><mn>0</mn></math>) la componente del peso lungo la traiettoria vince la resistenza <math><mi>D</mi></math>, mentre la portanza <math><mi>L</mi></math> sostiene <math><mi>W</mi><mi>cos</mi><msub><mi>γ</mi><mi>d</mi></msub></math>. Per piccoli angoli, l’angolo di planata <math><msub><mi>γ</mi><mi>d</mi></msub><mo>&lt;</mo><mn>0</mn></math> e l’autonomia di distanza <math><mi>R</mi></math> in aria calma dipendono <strong>solo dall’efficienza aerodinamica</strong> <math><mi>E</mi></math> e non dal peso.
+            </p>
+            <div class="formula-highlight" aria-label="Equazioni fondamentali del volo librato">
+              <math display="block">
+                <mrow>
+                  <mi>tan</mi><msub><mi>γ</mi><mi>d</mi></msub>
+                  <mo>≃</mo>
+                  <msub><mi>γ</mi><mi>d</mi></msub>
+                  <mo>=</mo>
+                  <mo>−</mo><mfrac><mi>D</mi><mi>L</mi></mfrac>
+                  <mo>=</mo>
+                  <mo>−</mo><mfrac><mn>1</mn><mi>E</mi></mfrac>
+                  <mspace width="1.2em"/>
+                  <mi>R</mi><mo>=</mo><mi>Δ</mi><mi>h</mi><mo>·</mo><mi>E</mi>
+                </mrow>
+              </math>
+            </div>
+            <div class="card-diagram-thumb">
+              <svg viewBox="0 0 320 130" width="100%" height="auto" role="img" aria-label="Schema delle tre forze W, L, D in planata con angolo gamma d">
+                <line x1="25" y1="35" x2="295" y2="35" stroke="#5c6b77" stroke-width="1" stroke-dasharray="4,3"/>
+                <line x1="35" y1="20" x2="285" y2="95" stroke="#184e77" stroke-width="2.2"/>
+                <circle cx="150" cy="54.5" r="4.5" fill="#182026"/>
+                <!-- Peso W -->
+                <line x1="150" y1="54.5" x2="150" y2="115" stroke="#9e3d22" stroke-width="2.2"/>
+                <polygon points="150,120 146,111 154,111" fill="#9e3d22"/>
+                <text x="157" y="114" font-size="11" font-weight="bold" fill="#9e3d22">W</text>
+                <!-- Portanza L -->
+                <line x1="150" y1="54.5" x2="167" y2="8" stroke="#184e77" stroke-width="2.2"/>
+                <polygon points="169,3 162,10 170,12" fill="#184e77"/>
+                <text x="174" y="16" font-size="11" font-weight="bold" fill="#184e77">L</text>
+                <!-- Resistenza D -->
+                <line x1="150" y1="54.5" x2="95" y2="38" stroke="#1e6049" stroke-width="2.2"/>
+                <polygon points="90,36.5 99,35 97,42" fill="#1e6049"/>
+                <text x="80" y="32" font-size="11" font-weight="bold" fill="#1e6049">D</text>
+                <text x="230" y="52" font-size="10.5" fill="#182026" font-weight="bold">γd &lt; 0</text>
+              </svg>
+            </div>
+            <p class="source-ref">Fonte: Raucci, § 2–3, § 6 (pp. 2–6 stampate / pp. 3–7 PDF), Fig. 1 e 3; Schema PNG Blocco 1.</p>
+          </div>
+          <button type="button" class="btn-expand" data-modal="modal-1" aria-haspopup="dialog">
+            Apri approfondimento: definizioni, simboli ed esempio
+          </button>
+        </article>
+
+        <!-- SEZIONE 2: VELOCITÀ DI PLANATA, RATEO DI DISCESA E ASSETTI CARATTERISTICI -->
+        <article class="didactic-card">
+          <div>
+            <span class="card-badge">Sezione 2 • Cinematica e Assetti</span>
+            <h3>Velocità di planata, rateo di discesa e assetti ottimi</h3>
+            <p class="card-synthesis">
+              A differenza dell’angolo <math><msub><mi>γ</mi><mi>d</mi></msub></math>, la velocità lungo la traiettoria <math><mi>V</mi></math> e il rateo di discesa <math><msub><mi>v</mi><mi>d</mi></msub></math> crescono con la radice del carico alare <math><msqrt><mrow><mi>W</mi><mo>/</mo><mi>S</mi></mrow></msqrt></math>. Si distinguono due assetti ottimi: <strong>massima efficienza</strong> (<math><msubsup><mi>C</mi><mi>L</mi><mo>*</mo></msubsup></math>, massima distanza) e <strong>minima potenza</strong> (<math><msubsup><mi>C</mi><mi>L</mi><mrow><mo>*</mo><mo>*</mo></mrow></msubsup><mo>=</mo><msqrt><mn>3</mn></msqrt><msubsup><mi>C</mi><mi>L</mi><mo>*</mo></msubsup></math>, massima durata).
+            </p>
+            <div class="formula-highlight" aria-label="Velocità di planata e rateo di discesa">
+              <math display="block">
+                <mrow>
+                  <mi>V</mi><mo>=</mo><msqrt><mrow><mfrac><mn>2</mn><mi>ρ</mi></mfrac><mfrac><mi>W</mi><mi>S</mi></mfrac><mfrac><mrow><mi>cos</mi><msub><mi>γ</mi><mi>d</mi></msub></mrow><msub><mi>C</mi><mi>L</mi></msub></mfrac></mrow></msqrt>
+                  <mspace width="1em"/>
+                  <msub><mi>v</mi><mi>d</mi></msub><mo>≃</mo><mo>−</mo><msqrt><mrow><mfrac><mn>2</mn><mi>ρ</mi></mfrac><mfrac><mi>W</mi><mi>S</mi></mfrac></mrow></msqrt><mfrac><msub><mi>C</mi><mi>D</mi></msub><msubsup><mi>C</mi><mi>L</mi><mrow><mn>3</mn><mo>/</mo><mn>2</mn></mrow></msubsup></mfrac>
+                </mrow>
+              </math>
+            </div>
+            <div class="card-diagram-thumb">
+              <svg viewBox="0 0 320 130" width="100%" height="auto" role="img" aria-label="Scomposizione della velocità V in componente orizzontale Vhor e verticale vd">
+                <line x1="35" y1="25" x2="285" y2="25" stroke="#424f5a" stroke-width="1.3" stroke-dasharray="4,3"/>
+                <line x1="35" y1="25" x2="255" y2="25" stroke="#184e77" stroke-width="2"/>
+                <text x="145" y="18" font-size="10.5" fill="#184e77" font-weight="bold" text-anchor="middle">Vhor = V cos γd</text>
+                <line x1="255" y1="25" x2="255" y2="105" stroke="#9e3d22" stroke-width="2"/>
+                <text x="262" y="70" font-size="10.5" fill="#9e3d22" font-weight="bold">vd = V sin γd</text>
+                <line x1="35" y1="25" x2="255" y2="105" stroke="#182026" stroke-width="2.5"/>
+                <text x="130" y="80" font-size="11" fill="#182026" font-weight="bold">V</text>
+                <text x="82" y="38" font-size="10" fill="#424f5a">γd</text>
+              </svg>
+            </div>
+            <p class="source-ref">Fonte: Raucci, § 4–5, § 7 (pp. 4–8 stampate / pp. 5–9 PDF), Fig. 2; Schema PNG Blocchi 2 e 3.</p>
+          </div>
+          <button type="button" class="btn-expand" data-modal="modal-2" aria-haspopup="dialog">
+            Apri approfondimento: formule, assetti ottimi ed esempio
+          </button>
+        </article>
+
+        <!-- SEZIONE 3: CURVA ODOGRAFA E DIMOSTRAZIONE DELL'OMOTETIA CON IL PESO -->
+        <article class="didactic-card">
+          <div>
+            <span class="card-badge">Sezione 3 • Dimostrazione Omotetia</span>
+            <h3>La curva odografa e la dilatazione omotetica (<math><msub><mi>W</mi><mn>2</mn></msub><mo>&gt;</mo><msub><mi>W</mi><mn>1</mn></msub></math>)</h3>
+            <p class="card-synthesis">
+              Nel piano <math><mo>(</mo><msub><mi>V</mi><mi>hor</mi></msub><mo>,</mo><msub><mi>v</mi><mi>d</mi></msub><mo>)</mo></math>, passando da <math><msub><mi>W</mi><mn>1</mn></msub></math> a <math><msub><mi>W</mi><mn>2</mn></msub><mo>&gt;</mo><msub><mi>W</mi><mn>1</mn></msub></math> a parità di assetto (<math><msub><mi>C</mi><mi>L</mi></msub></math> costante), ogni punto dell’odografa si trasforma secondo un’<strong>omotetia di centro l’origine</strong> <math><mi>O</mi></math> e rapporto lineare <math><mi>k</mi><mo>=</mo><msqrt><mfrac><msub><mi>W</mi><mn>2</mn></msub><msub><mi>W</mi><mn>1</mn></msub></mfrac></msqrt></math>. Restano invariati <math><mi>E</mi></math>, <math><msub><mi>γ</mi><mi>d</mi></msub></math> e <math><mi>R</mi></math>; aumentano <math><mi>V</mi></math> e <math><mo>|</mo><msub><mi>v</mi><mi>d</mi></msub><mo>|</mo></math> e diminuiscono i tempi di discesa.
+            </p>
+            <div class="formula-highlight" aria-label="Scalatura omotetica della curva odografa">
+              <math display="block">
+                <mrow>
+                  <mfrac><msub><mi>V</mi><mn>2</mn></msub><msub><mi>V</mi><mn>1</mn></msub></mfrac>
+                  <mo>=</mo>
+                  <mfrac><msub><mi>V</mi><mrow><mi>hor</mi><mo>,</mo><mn>2</mn></mrow></msub><msub><mi>V</mi><mrow><mi>hor</mi><mo>,</mo><mn>1</mn></mrow></msub></mfrac>
+                  <mo>=</mo>
+                  <mfrac><msub><mi>v</mi><mrow><mi>d</mi><mo>,</mo><mn>2</mn></mrow></msub><msub><mi>v</mi><mrow><mi>d</mi><mo>,</mo><mn>1</mn></mrow></msub></mfrac>
+                  <mo>=</mo>
+                  <msqrt><mfrac><msub><mi>W</mi><mn>2</mn></msub><msub><mi>W</mi><mn>1</mn></msub></mfrac></msqrt>
+                  <mspace width="1em"/>
+                  <mfrac><msub><mi>t</mi><mn>2</mn></msub><msub><mi>t</mi><mn>1</mn></msub></mfrac>
+                  <mo>=</mo>
+                  <msqrt><mfrac><msub><mi>W</mi><mn>1</mn></msub><msub><mi>W</mi><mn>2</mn></msub></mfrac></msqrt>
+                </mrow>
+              </math>
+            </div>
+            <div class="card-diagram-thumb">
+              <svg viewBox="0 0 320 130" width="100%" height="auto" role="img" aria-label="Omotetia di centro O e rapporto radice di W2 su W1 tra le curve odografe W1 e W2">
+                <line x1="25" y1="15" x2="295" y2="15" stroke="#424f5a" stroke-width="1.5"/>
+                <line x1="25" y1="15" x2="25" y2="122" stroke="#424f5a" stroke-width="1.5"/>
+                <text x="14" y="13" font-size="10" font-weight="bold" fill="#182026">O</text>
+                <text x="275" y="11" font-size="10" fill="#424f5a">Vhor</text>
+                <text x="7" y="118" font-size="10" fill="#424f5a">vd</text>
+                <path d="M 55 50 Q 95 25, 145 40 T 210 92" fill="none" stroke="#5c6b77" stroke-width="2" stroke-dasharray="4,3"/>
+                <text x="172" y="88" font-size="10" fill="#5c6b77" font-weight="bold">W1</text>
+                <path d="M 68 62 Q 120 30, 185 49 T 270 116" fill="none" stroke="#184e77" stroke-width="2.4"/>
+                <text x="272" y="114" font-size="10" fill="#184e77" font-weight="bold">W2 &gt; W1</text>
+                <line x1="25" y1="15" x2="205" y2="55" stroke="#9e3d22" stroke-width="1.6"/>
+                <circle cx="145" cy="41.5" r="3.5" fill="#5c6b77"/>
+                <circle cx="185" cy="50.5" r="4" fill="#9e3d22"/>
+                <text x="108" y="68" font-size="10" fill="#9e3d22" font-weight="bold">γd1 = γd2 | k = √(W2/W1)</text>
+              </svg>
+            </div>
+            <p class="source-ref">Fonte: Raucci, § 8–10 (pp. 8–12 stampate / pp. 9–13 PDF), eq. 17–23, Fig. 4–6; Schema PNG Blocco 4.</p>
+          </div>
+          <button type="button" class="btn-expand" data-modal="modal-3" aria-haspopup="dialog">
+            Apri dimostrazione completa, invarianti ed esempio
+          </button>
+        </article>
+
+        <!-- SEZIONE 4: INFLUENZA DEL VENTO E SENSIBILITÀ AL PESO -->
+        <article class="didactic-card">
+          <div>
+            <span class="card-badge">Sezione 4 • Vento e Peso</span>
+            <h3>Influenza del vento sull’odografa e ruolo del peso</h3>
+            <p class="card-synthesis">
+              Con vento <math><msub><mover><mi>V</mi><mo>→</mo></mover><mi>w</mi></msub><mo>=</mo><mo>(</mo><msub><mi>u</mi><mi>w</mi></msub><mo>,</mo><msub><mi>w</mi><mi>w</mi></msub><mo>)</mo></math>, la velocità al suolo è <math><msub><mover><mi>V</mi><mo>→</mo></mover><mi>g</mi></msub><mo>=</mo><mover><mi>V</mi><mo>→</mo></mover><mo>+</mo><msub><mover><mi>V</mi><mo>→</mo></mover><mi>w</mi></msub></math>, equivalente a traslare l’origine dell’odografa di <math><mo>−</mo><msub><mover><mi>V</mi><mo>→</mo></mover><mi>w</mi></msub></math>. In presenza di vento il peso torna determinante: poiché <math><mi>V</mi><mo>∝</mo><msqrt><mi>W</mi></msqrt></math>, un velivolo più pesante ha un rapporto <math><msub><mi>V</mi><mi>w</mi></msub><mo>/</mo><mi>V</mi></math> minore ed è <strong>meno sensibile al vento</strong>.
+            </p>
+            <div class="formula-highlight" aria-label="Angolo di planata e autonomia in presenza di vento">
+              <math display="block">
+                <mrow>
+                  <msubsup><mi>γ</mi><mi>d</mi><mi>w</mi></msubsup>
+                  <mo>≃</mo>
+                  <mfrac>
+                    <mrow><mo>−</mo><mi>V</mi><mo>/</mo><mi>E</mi><mo>+</mo><msub><mi>w</mi><mi>w</mi></msub></mrow>
+                    <mrow><mi>V</mi><mo>+</mo><msub><mi>u</mi><mi>w</mi></msub></mrow>
+                  </mfrac>
+                  <mspace width="1.2em"/>
+                  <msup><mi>R</mi><mi>w</mi></msup>
+                  <mo>≃</mo>
+                  <mo>−</mo><mfrac><mrow><mi>Δ</mi><mi>h</mi></mrow><msubsup><mi>γ</mi><mi>d</mi><mi>w</mi></msubsup></mfrac>
+                </mrow>
+              </math>
+            </div>
+            <div class="card-diagram-thumb">
+              <svg viewBox="0 0 320 130" width="100%" height="auto" role="img" aria-label="Traslazione dell'origine dell'odografa con vento contrario e favorevole">
+                <line x1="15" y1="22" x2="305" y2="22" stroke="#424f5a" stroke-width="1.4"/>
+                <line x1="95" y1="10" x2="95" y2="122" stroke="#424f5a" stroke-width="1.4"/>
+                <circle cx="95" cy="22" r="3.5" fill="#182026"/>
+                <text x="95" y="14" font-size="10" font-weight="bold" fill="#182026" text-anchor="middle">O</text>
+                <circle cx="45" cy="22" r="3.5" fill="#1e6049"/>
+                <text x="45" y="14" font-size="9.5" font-weight="bold" fill="#1e6049" text-anchor="middle">O' (tailwind)</text>
+                <circle cx="145" cy="22" r="3.5" fill="#9e3d22"/>
+                <text x="145" y="14" font-size="9.5" font-weight="bold" fill="#9e3d22" text-anchor="middle">O'' (headwind)</text>
+                <path d="M 115 62 Q 165 34, 225 52 T 290 105" fill="none" stroke="#184e77" stroke-width="2.4"/>
+                <line x1="45" y1="22" x2="215" y2="48" stroke="#1e6049" stroke-width="1.4" stroke-dasharray="3,2"/>
+                <line x1="145" y1="22" x2="262" y2="76" stroke="#9e3d22" stroke-width="1.4" stroke-dasharray="3,2"/>
+              </svg>
+            </div>
+            <p class="source-ref">Fonte: Raucci, § 11–13 (pp. 12–15 stampate / pp. 13–16 PDF), eq. 24–27, Fig. 8–10; Schema PNG Blocco 5.</p>
+          </div>
+          <button type="button" class="btn-expand" data-modal="modal-4" aria-haspopup="dialog">
+            Apri approfondimento: triangoli di velocità ed esempio
+          </button>
+        </article>
+
+        <!-- SEZIONE 5: GESTIONE OPERATIVA DELLA ZAVORRA D'ACQUA (TERMICHE FORTI VS DEBOLI) -->
+        <article class="didactic-card">
+          <div>
+            <span class="card-badge">Sezione 5 • Strategia Zavorra</span>
+            <h3>Zavorra d’acqua in gara: termiche forti vs termiche deboli</h3>
+            <p class="card-synthesis">
+              In ascendenza (<math><msub><mi>w</mi><mi>w</mi></msub><mo>&gt;</mo><mn>0</mn></math>) il rateo netto di salita è <math><msub><mi>w</mi><mi>g</mi></msub><mo>=</mo><msub><mi>w</mi><mi>w</mi></msub><mo>−</mo><mo>|</mo><msub><mi>v</mi><mi>d</mi></msub><mo>|</mo></math>. Con <strong>termiche forti</strong> i piloti imbarcano zavorra d’acqua: la lieve riduzione di salita in termica è ripagata dalla maggiore velocità di planata <math><msub><mi>V</mi><mn>2</mn></msub><mo>&gt;</mo><msub><mi>V</mi><mn>1</mn></msub></math> (a pari <math><mi>E</mi></math>) nei trasferimenti. Con <strong>termiche deboli</strong> la zavorra viene scaricata per ridurre <math><mo>|</mo><msub><mi>v</mi><mi>d</mi></msub><mo>|</mo></math> al minimo e riuscire a salire.
+            </p>
+            <div class="formula-highlight" aria-label="Bilancio verticale in termica">
+              <math display="block">
+                <mrow>
+                  <msub><mi>w</mi><mi>g</mi></msub>
+                  <mo>=</mo>
+                  <msub><mi>w</mi><mi>w</mi></msub>
+                  <mo>+</mo>
+                  <msub><mi>v</mi><mi>d</mi></msub>
+                  <mo>=</mo>
+                  <msub><mi>w</mi><mi>w</mi></msub>
+                  <mo>−</mo>
+                  <mo>|</mo><msub><mi>v</mi><mi>d</mi></msub><mo>|</mo>
+                  <mspace width="0.8em"/>
+                  <mo>(</mo><mtext>salita se </mtext><msub><mi>w</mi><mi>w</mi></msub><mo>&gt;</mo><mo>|</mo><msub><mi>v</mi><mi>d</mi></msub><mo>|</mo><mo>)</mo>
+                </mrow>
+              </math>
+            </div>
+            <div class="card-diagram-thumb">
+              <svg viewBox="0 0 320 130" width="100%" height="auto" role="img" aria-label="Confronto operativo tra termica forte con zavorra imbarcata e termica debole con scarico acqua">
+                <rect x="10" y="10" width="142" height="110" rx="6" fill="#e6f2ed" stroke="#1e6049"/>
+                <text x="81" y="27" font-size="10.5" font-weight="bold" fill="#1e6049" text-anchor="middle">TERMICHE FORTI</text>
+                <text x="81" y="45" font-size="9.5" fill="#182026" text-anchor="middle">Zavorra IMBARCATA (W2)</text>
+                <text x="81" y="64" font-size="9" fill="#424f5a" text-anchor="middle">• Salita netta ancora rapida</text>
+                <text x="81" y="80" font-size="9" fill="#424f5a" text-anchor="middle">• Planata V2 ↑ (stesso E)</text>
+                <text x="81" y="96" font-size="9" fill="#1e6049" font-weight="bold" text-anchor="middle">⇒ Velocità media gara ↑</text>
+
+                <rect x="168" y="10" width="142" height="110" rx="6" fill="#f9ebe7" stroke="#9e3d22"/>
+                <text x="239" y="27" font-size="10.5" font-weight="bold" fill="#9e3d22" text-anchor="middle">TERMICHE DEBOLI</text>
+                <text x="239" y="45" font-size="9.5" fill="#182026" text-anchor="middle">Zavorra SCARICATA (W1)</text>
+                <text x="239" y="64" font-size="9" fill="#424f5a" text-anchor="middle">• Riduce |vd| al minimo</text>
+                <text x="239" y="80" font-size="9" fill="#424f5a" text-anchor="middle">• Sfrutta ascendenze deboli</text>
+                <text x="239" y="96" font-size="9" fill="#9e3d22" font-weight="bold" text-anchor="middle">⇒ Guadagna quota (wg &gt; 0)</text>
+              </svg>
+            </div>
+            <p class="source-ref">Fonte: Raucci, § 4 (p. 5 / 6 PDF), § 12–13 (pp. 13–15 / 14–16 PDF); applicazione al volo a vela agonistico.</p>
+          </div>
+          <button type="button" class="btn-expand" data-modal="modal-5" aria-haspopup="dialog">
+            Apri approfondimento: bilancio in termica ed esempio svolto
+          </button>
+        </article>
+
+      </div>
+
+      <!-- Nota di rigore sulle fonti allegate -->
+      <aside class="source-note-box" aria-label="Nota di rigorosa aderenza alle fonti">
+        <strong>Nota di rigore scientifico e verifica delle fonti:</strong><br>
+        1. <strong>Rapporto di omotetia:</strong> Come dimostrato nella monografia del Prof. B. Raucci (§ 9, eq. 18, p. 10 stampata / p. 11 PDF) e riportato nello schema PNG allegato (Blocco 4), poiché <math><mi>V</mi><mo>∝</mo><msqrt><mi>W</mi></msqrt></math>, il rapporto lineare di dilatazione omotetica della curva odografa è <math><mi>k</mi><mo>=</mo><mfrac><msub><mi>V</mi><mn>2</mn></msub><msub><mi>V</mi><mn>1</mn></msub></mfrac><mo>=</mo><msqrt><mfrac><msub><mi>W</mi><mn>2</mn></msub><msub><mi>W</mi><mn>1</mn></msub></mfrac></msqrt></math> (mentre <math><mfrac><msub><mi>W</mi><mn>2</mn></msub><msub><mi>W</mi><mn>1</mn></msub></mfrac></math> è il rapporto tra i carichi alari e tra le pressioni dinamiche).<br>
+        2. <strong>Segnalazione sulle fonti allegate:</strong> La monografia del Prof. Raucci tratta esplicitamente l’imbarco della zavorra d’acqua in relazione all’aumento di velocità di crociera e alla minore sensibilità al vento (§ 4 p. 5 e § 13 p. 15) e il veleggiamento in ascendenza (§ 12 p. 14); l’integrazione tattica tra termiche forti e deboli nella Sezione 5 combina direttamente la eq. (11) del rateo di discesa con la eq. (25) del veleggiamento. Nello schema PNG allegato si segnala inoltre un refuso grafico nel titolo del Blocco 4 (<em>“CUOGRAFA”</em> anziché <em>“ODOGRAFA”</em>) e un pedice <math><msub><mi>γ</mi><mi>n</mi></msub></math> anziché <math><msub><mi>γ</mi><mi>d</mi></msub></math>.
+      </aside>
+    </section>
+
+    <!-- ========================================================================
+         SEZIONE 2: SIMULAZIONE INTERATTIVA IN TEMPO REALE
+         ======================================================================== -->
+    <section id="simulazione" class="block-section" aria-labelledby="titolo-sim">
+      <div class="section-header">
+        <span class="section-kicker">Laboratorio virtuale • Aggiornamento in tempo reale</span>
+        <h2 id="titolo-sim">Simulatore: omotetia dell’odografa, zavorra, termiche e vento</h2>
+      </div>
+
+      <div class="sim-wrapper">
+        <div class="sim-grid">
+          <!-- Pannello Controlli -->
+          <div class="sim-controls">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="slider-weight">Peso / Massa velivolo (<math><msub><mi>W</mi><mn>2</mn></msub></math>)</label>
+                <span class="control-value" id="val-weight">450 kg (4415 N)</span>
+              </div>
+              <input type="range" id="slider-weight" min="320" max="600" step="10" value="450">
+              <div class="control-hint">
+                Riferimento a vuoto <math><msub><mi>W</mi><mn>1</mn></msub></math>: <strong>320 kg (3139 N)</strong>. Zavorra d’acqua: <strong id="val-ballast">+130 kg</strong>.
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="slider-cl">Assetto di volo (<math><msub><mi>C</mi><mi>L</mi></msub></math>)</label>
+                <span class="control-value" id="val-cl">0.85</span>
+              </div>
+              <input type="range" id="slider-cl" min="0.25" max="1.35" step="0.01" value="0.85">
+              <div class="control-hint">
+                <math><msubsup><mi>C</mi><mi>L</mi><mo>*</mo></msubsup><mo>=</mo><mn>0,85</mn></math> (<math><msub><mi>E</mi><mi>max</mi></msub><mo>≈</mo><mn>38,8</mn></math>); <math><msubsup><mi>C</mi><mi>L</mi><mrow><mo>*</mo><mo>*</mo></mrow></msubsup><mo>=</mo><mn>1,35</mn></math> (minimo rateo <math><mo>|</mo><msub><mi>v</mi><mi>d</mi></msub><mo>|</</mo></math>).
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="slider-thermal">Corrente verticale (<math><msub><mi>w</mi><mi>w</mi></msub></math> — termica)</label>
+                <span class="control-value" id="val-thermal">0.0 m/s</span>
+              </div>
+              <input type="range" id="slider-thermal" min="-1.5" max="4.0" step="0.1" value="0.0">
+              <div class="control-hint">
+                <math><msub><mi>w</mi><mi>w</mi></msub><mo>&gt;</mo><mn>0</mn></math>: termica / ascendenza; <math><msub><mi>w</mi><mi>w</mi></msub><mo>&lt;</mo><mn>0</mn></math>: discendenza.
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="slider-wind">Vento orizzontale (<math><msub><mi>u</mi><mi>w</mi></msub></math>)</label>
+                <span class="control-value" id="val-wind">0 m/s</span>
+              </div>
+              <input type="range" id="slider-wind" min="-18" max="18" step="1" value="0">
+              <div class="control-hint">
+                <math><msub><mi>u</mi><mi>w</mi></msub><mo>&lt;</mo><mn>0</mn></math>: vento contrario (headwind); <math><msub><mi>u</mi><mi>w</mi></msub><mo>&gt;</mo><mn>0</mn></math>: vento a favore (tailwind).
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="slider-alt">Perdita di quota (<math><mi>Δ</mi><mi>h</mi></math>)</label>
+                <span class="control-value" id="val-alt">1000 m</span>
+              </div>
+              <input type="range" id="slider-alt" min="500" max="3000" step="100" value="1000">
+            </div>
+
+            <div class="preset-buttons" aria-label="Scenari di confronto rapido">
+              <button type="button" class="btn-preset" id="preset-calm">Aria calma (<math><msub><mi>E</mi><mi>max</mi></msub></math>, confronto W1/W2)</button>
+              <button type="button" class="btn-preset" id="preset-strong-thermal">Termica forte (+3.0 m/s) + Zavorra</button>
+              <button type="button" class="btn-preset" id="preset-weak-thermal">Termica debole (+0.8 m/s) Scarico</button>
+            </div>
+          </div>
+
+          <!-- Pannello Visualizzazione SVG + KPI -->
+          <div class="sim-visual">
+            <div class="svg-stage">
+              <svg id="hodograph-svg" viewBox="0 0 640 360" width="100%" height="auto" role="img" aria-label="Grafico interattivo dell'omotetia della curva odografa tra peso W1 e peso W2"></svg>
+            </div>
+
+            <div class="kpi-grid" aria-live="polite">
+              <div class="kpi-card">
+                <span class="kpi-title">Rapporto omotetia (<math><msqrt><mfrac><msub><mi>W</mi><mn>2</mn></msub><msub><mi>W</mi><mn>1</mn></msub></mfrac></msqrt></math>)</span>
+                <span class="kpi-val" id="kpi-scale">1.19×</span>
+                <span class="kpi-sub" id="kpi-ws">W/S: 420 N/m² (W2/W1 = 1.41)</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-title">Invarianti aria calma (<math><mi>E</mi></math>, <math><msub><mi>γ</mi><mi>d</mi></msub></math>, <math><mi>R</mi></math>)</span>
+                <span class="kpi-val" id="kpi-invariants">E = 38.8 | R = 38.8 km</span>
+                <span class="kpi-sub" id="kpi-gamma">γd = −1.48° (identico a W1)</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-title">Velocità (<math><mi>V</mi></math>) e Tempo (<math><mi>t</mi></math>)</span>
+                <span class="kpi-val" id="kpi-vel">28.4 m/s (102 km/h)</span>
+                <span class="kpi-sub" id="kpi-time">Tempo: 22.8 min (a vuoto: 27.0 min)</span>
+              </div>
+              <div class="kpi-card highlight">
+                <span class="kpi-title">Rateo discesa (<math><msub><mi>v</mi><mi>d</mi></msub></math>) / Suolo (<math><msub><mi>R</mi><mi>w</mi></msub></math>)</span>
+                <span class="kpi-val" id="kpi-vd">vd = −0.73 m/s</span>
+                <span class="kpi-sub" id="kpi-net">Suolo: Rw = 38.8 km | wg = −0.73 m/s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="model-limits">
+          <strong>Ipotesi e limiti del modello (Raucci, § 2, § 4, § 11):</strong>
+          Densità dell’aria costante <math><mi>ρ</mi><mo>=</mo><msub><mi>ρ</mi><mn>0</mn></msub><mo>=</mo><mn>1,225</mn><msup><mtext>&nbsp;kg/m</mtext><mn>3</mn></msup></math>; superficie alare <math><mi>S</mi><mo>=</mo><mn>10,5</mn><msup><mtext>&nbsp;m</mtext><mn>2</mn></msup></math>; polare parabolica <math><msub><mi>C</mi><mi>D</mi></msub><mo>=</mo><mn>0,011</mn><mo>+</mo><mi>k</mi><msubsup><mi>C</mi><mi>L</mi><mn>2</mn></msubsup></math> (<math><mi>A</mi><mi>R</mi><mo>=</mo><mn>24</mn></math>, <math><mi>e</mi><mo>=</mo><mn>0,88</mn></math>) invariante con il numero di Reynolds; moto rettilineo uniforme (<math><mi>n</mi><mo>≃</mo><mn>1</mn></math>, senza tener conto dell’aumento del rateo di discesa dovuto all’angolo di rollio in virata stretta dentro la termica).
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SEZIONE 3: MINI-QUIZ DI AUTOVERIFICA
+         ======================================================================== -->
+    <section id="verifica-quiz" class="block-section" aria-labelledby="titolo-quiz">
+      <div class="section-header">
+        <span class="section-kicker">Autoverifica delle competenze</span>
+        <h2 id="titolo-quiz">Mini-quiz su peso, omotetia, assetti e zavorra</h2>
+      </div>
+
+      <div class="quiz-container" id="quiz-root">
+        <div class="quiz-progress">
+          <span id="quiz-score-label">Punteggio: 0 / 5 risposte corrette</span>
+          <button type="button" class="btn-preset" id="btn-reset-quiz">Ricomincia il test</button>
+        </div>
+        <div id="quiz-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER EDITORIALE -->
+  <footer id="fonti-note" class="editorial-footer">
+    <div class="container footer-grid">
+      <div>
+        <h3>Riferimenti scientifici e visivi</h3>
+        <p>
+          • <strong>Fonte testuale primaria:</strong> Prof. Ing. Biagio Raucci, <em>Appunti di Meccanica del Volo — Il volo librato: Planata, autonomia ed influenza del vento</em>, Istituto Tecnico Trasporti e Logistica – Costruzioni Aeronautiche (pp. 1–17 numerate / 1–18 PDF).<br>
+          • <strong>Applicazione citata nella fonte:</strong> <a href="https://raucci.net" target="_blank" rel="noopener noreferrer">raucci.net</a> (p. 16 della monografia; la presente infografica opera interamente offline).<br>
+          • <strong>Schema grafico di riferimento:</strong> Infografica <em>Meccanica del volo librato: equazioni, assetti e prestazioni</em> (Blocchi 1–5).
+        </p>
+      </div>
+      <div>
+        <h3>Contesto scolastico e note tecniche</h3>
+        <p>
+          Elaborato didattico per il triennio di <strong>Costruzioni Aeronautiche</strong><br>
+          <strong>ITI “Ettore Majorana”</strong> — Somma Vesuviana (NA)<br>
+          Studente: <strong>Samotiy Alessandro</strong> • Anno Scolastico <strong>2026/2027</strong><br>
+          Single-file HTML5 + CSS3 + MathML + SVG + JS nativo (zero dipendenze esterne).
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       FINESTRA MODALE UNICA POPOLATA DINAMICAMENTE CON FOCUS MANAGEMENT
+       ========================================================================== -->
+  <div class="modal-backdrop" id="detail-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modal-title">
+    <div class="modal-dialog" role="document">
+      <div class="modal-header">
+        <div>
+          <span class="card-badge" id="modal-badge">Sezione</span>
+          <h3 id="modal-title">Titolo approfondimento</h3>
+        </div>
+        <button type="button" class="btn-close-modal" id="modal-close-btn" aria-label="Chiudi finestra di approfondimento">
+          Chiudi (Esc)
+        </button>
+      </div>
+      <div class="modal-body" id="modal-body-content"></div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       LOGICA JAVASCRIPT INTEGRATA
+       ========================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ------------------------------------------------------------------------
+         1. CONTENUTI RIGOROSI DELLE 5 SEZIONI DI APPROFONDIMENTO (DA RAUCCI)
+         ------------------------------------------------------------------------ */
+      const MODAL_DATA = {
+        "modal-1": {
+          badge: "Sezione 1 • Raucci § 2–3, § 6 (pp. 2–6 stampate / pp. 3–7 PDF)",
+          title: "Equazioni di equilibrio, angolo di planata ed efficienza aerodinamica",
+          html: `
+            <div class="detail-block">
+              <h4>Definizioni e ipotesi</h4>
+              <p>Si definisce <strong>volo librato</strong> (o planato) la condizione di volo rettilineo, uniforme e non propulso (<math><mi>T</mi><mo>=</mo><mn>0</mn></math>), in cui il velivolo discende lungo una traiettoria inclinata di un angolo <math><msub><mi>γ</mi><mi>d</mi></msub><mo>&lt;</mo><mn>0</mn></math> sull’orizzontale. Adottando una terna di assi vento (un versore lungo la velocità <math><mover><mi>V</mi><mo>→</mo></mover></math> e uno perpendicolare ad essa, dove un <strong>versore</strong> è per definizione un vettore adimensionale di modulo unitario), le forze agenti sono peso <math><mi>W</mi></math>, portanza <math><mi>L</mi></math> e resistenza <math><mi>D</mi></math>.</p>
+              <div class="formula-box-rigorous">
+                <math display="block">
+                  <mrow>
+                    <mi>L</mi><mo>=</mo><mi>W</mi><mi>cos</mi><msub><mi>γ</mi><mi>d</mi></msub>
+                    <mspace width="1.8em"/>
+                    <mi>D</mi><mo>=</mo><mo>−</mo><mi>W</mi><mi>sin</mi><msub><mi>γ</mi><mi>d</mi></msub>
+                    <mspace width="1.8em"/>
+                    <mi>tan</mi><msub><mi>γ</mi><mi>d</mi></msub><mo>≃</mo><msub><mi>γ</mi><mi>d</mi></msub><mo>=</mo><mo>−</mo><mfrac><mi>D</mi><mi>L</mi></mfrac><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mi>E</mi></mfrac>
+                  </mrow>
+                </math>
+              </div>
+              <table class="symbols-table">
+                <thead>
+                  <tr><th>Simbolo</th><th>Significato fisico</th><th>Unità SI</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><math><mi>W</mi></math></td><td>Peso del velivolo (<math><mi>m</mi><mo>·</mo><mi>g</mi></math>)</td><td><math><mtext>N</mtext></math></td></tr>
+                  <tr><td><math><mi>L</mi><mo>,</mo><mi>D</mi></math></td><td>Portanza (perpendicolare a <math><mover><mi>V</mi><mo>→</mo></mover></math>) e resistenza (opposta a <math><mover><mi>V</mi><mo>→</mo></mover></math>)</td><td><math><mtext>N</mtext></math></td></tr>
+                  <tr><td><math><msub><mi>γ</mi><mi>d</mi></msub></math></td><td>Angolo di planata o di rampa (<math><msub><mi>γ</mi><mi>d</mi></msub><mo>&lt;</mo><mn>0</mn></math> in discesa)</td><td><math><mtext>rad</mtext></math> (<math><mo>°</mo></math>)</td></tr>
+                  <tr><td><math><mi>E</mi></math></td><td>Efficienza aerodinamica (<math><mi>E</mi><mo>=</mo><mfrac><mi>L</mi><mi>D</mi></mfrac><mo>=</mo><mfrac><msub><mi>C</mi><mi>L</mi></msub><msub><mi>C</mi><mi>D</mi></msub></mfrac></math>)</td><td>adimensionale</td></tr>
+                  <tr><td><math><mi>R</mi><mo>,</mo><mi>Δ</mi><mi>h</mi></math></td><td>Autonomia di distanza in aria calma (<math><mi>R</mi><mo>=</mo><mi>Δ</mi><mi>h</mi><mo>·</mo><mi>E</mi></math>) e perdita di quota</td><td><math><mtext>m</mtext></math> (<math><mtext>km</mtext></math>)</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="worked-example">
+              <h5>Esempio numerico svolto (Raucci, § 3 e § 6, pp. 4 e 6)</h5>
+              <p>Un aliante da competizione ha efficienza <math><mi>E</mi><mo>=</mo><mn>40</mn></math> e inizia la planata dalla quota <math><msub><mi>h</mi><mi>in</mi></msub><mo>=</mo><mn>2000</mn><mtext>&nbsp;m</mtext></math> fino al suolo (<math><msub><mi>h</mi><mi>fin</mi></msub><mo>=</mo><mn>0</mn><mtext>&nbsp;m</mtext></math>, quindi <math><mi>Δ</mi><mi>h</mi><mo>=</mo><mn>2000</mn><mtext>&nbsp;m</mtext></math>) in aria calma:<br>
+              • <strong>Angolo di planata:</strong> <math><msub><mi>γ</mi><mi>d</mi></msub><mo>=</mo><mo>−</mo><mi>arctan</mi><mo>(</mo><mfrac><mn>1</mn><mn>40</mn></mfrac><mo>)</mo><mo>=</mo><mo>−</mo><mn>0,025</mn><mtext>&nbsp;rad</mtext><mo>≃</mo><mo>−</mo><mn>1,43</mn><mo>°</mo></math>.<br>
+              • <strong>Autonomia di distanza:</strong> <math><mi>R</mi><mo>=</mo><mi>Δ</mi><mi>h</mi><mo>·</mo><mi>E</mi><mo>=</mo><mn>2000</mn><mtext>&nbsp;m</mtext><mo>×</mo><mn>40</mn><mo>=</mo><mn>80\,000</mn><mtext>&nbsp;m</mtext><mo>=</mo><mn>80</mn><mtext>&nbsp;km</mtext></math>, indipendentemente dal peso imbarcato.</p>
+            </div>
+          `
+        },
+
+        "modal-2": {
+          badge: "Sezione 2 • Raucci § 4–5, § 7 (pp. 4–8 stampate / pp. 5–9 PDF)",
+          title: "Velocità di planata, rateo di discesa e assetti caratteristici",
+          html: `
+            <div class="detail-block">
+              <h4>Relazioni analitiche e bilancio energetico</h4>
+              <p>Esplicitando la portanza <math><mi>L</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>ρ</mi><msup><mi>V</mi><mn>2</mn></msup><mi>S</mi><msub><mi>C</mi><mi>L</mi></msub><mo>=</mo><mi>W</mi><mi>cos</mi><msub><mi>γ</mi><mi>d</mi></msub></math>, si ricavano la velocità lungo la traiettoria <math><mi>V</mi></math> e il rateo di discesa <math><msub><mi>v</mi><mi>d</mi></msub><mo>=</mo><mi>V</mi><mi>sin</mi><msub><mi>γ</mi><mi>d</mi></msub></math> (Raucci, eq. 8 e 11):</p>
+              <div class="formula-box-rigorous">
+                <math display="block">
+                  <mrow>
+                    <mi>V</mi><mo>=</mo><msqrt><mrow><mfrac><mn>2</mn><mi>ρ</mi></mfrac><mfrac><mi>W</mi><mi>S</mi></mfrac><mfrac><mrow><mi>cos</mi><msub><mi>γ</mi><mi>d</mi></msub></mrow><msub><mi>C</mi><mi>L</mi></msub></mfrac></mrow></msqrt>
+                    <mspace width="1.5em"/>
+                    <msub><mi>v</mi><mi>d</mi></msub><mo>≃</mo><mo>−</mo><msqrt><mrow><mfrac><mn>2</mn><mi>ρ</mi></mfrac><mfrac><mi>W</mi><mi>S</mi></mfrac></mrow></msqrt><mfrac><msub><mi>C</mi><mi>D</mi></msub><msubsup><mi>C</mi><mi>L</mi><mrow><mn>3</mn><mo>/</mo><mn>2</mn></mrow></msubsup></mfrac>
+                  </mrow>
+                </math>
+              </div>
+              <p>Per una polare parabolica <math><msub><mi>C</mi><mi>D</mi></msub><mo>=</mo><msub><mi>C</mi><mrow><mi>D</mi><mn>0</mn></mrow></msub><mo>+</mo><mi>k</mi><msubsup><mi>C</mi><mi>L</mi><mn>2</mn></msubsup></math> con <math><mi>k</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mi>π</mi><mi>A</mi><mi>R</mi><mi>e</mi></mrow></mfrac></math>, si ottengono i due assetti caratteristici (Raucci, § 7.1–7.2):</p>
+              <div class="formula-box-rigorous">
+                <math display="block">
+                  <mrow>
+                    <msubsup><mi>C</mi><mi>L</mi><mo>*</mo></msubsup><mo>=</mo><msqrt><mfrac><msub><mi>C</mi><mrow><mi>D</mi><mn>0</mn></mrow></msub><mi>k</mi></mfrac></msqrt>
+                    <mspace width="0.6em"/><mo>(</mo><msub><mi>E</mi><mi>max</mi></msub><mo>⇒</mo><msub><mi>R</mi><mi>max</mi></msub><mo>)</mo>
+                    <mspace width="1.8em"/>
+                    <msubsup><mi>C</mi><mi>L</mi><mrow><mo>*</mo><mo>*</mo></mrow></msubsup><mo>=</mo><msqrt><mfrac><mrow><mn>3</mn><msub><mi>C</mi><mrow><mi>D</mi><mn>0</mn></mrow></msub></mrow><mi>k</mi></mfrac></msqrt><mo>=</mo><msqrt><mn>3</mn></msqrt><msubsup><mi>C</mi><mi>L</mi><mo>*</mo></msubsup>
+                    <mspace width="0.6em"/><mo>(</mo><mo>|</mo><msub><mi>v</mi><mi>d</mi></msub><msub><mo>|</mo><mi>min</mi></msub><mo>⇒</mo><msub><mi>t</mi><mi>max</mi></msub><mo>)</mo>
+                  </mrow>
+                </math>
+              </div>
+            </div>
+
+            <div class="worked-example">
+              <h5>Esempio numerico svolto (confronto tra i due assetti)</h5>
+              <p>Per un aliante con <math><msub><mi>C</mi><mrow><mi>D</mi><mn>0</mn></mrow></msub><mo>=</mo><mn>0,011</mn></math>, <math><mi>A</mi><mi>R</mi><mo>=</mo><mn>24</mn></math>, <math><mi>e</mi><mo>=</mo><mn>0,88</mn></math> (<math><mi>k</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mi>π</mi><mo>×</mo><mn>24</mn><mo>×</mo><mn>0,88</mn></mrow></mfrac><mo>=</mo><mn>0,01507</mn></math>), <math><mi>W</mi><mo>/</mo><mi>S</mi><mo>=</mo><mn>300</mn><msup><mtext>&nbsp;N/m</mtext><mn>2</mn></msup></math>, <math><mi>ρ</mi><mo>=</mo><mn>1,225</mn><msup><mtext>&nbsp;kg/m</mtext><mn>3</mn></msup></math>:<br>
+              • <strong>Assetto di massima efficienza:</strong> <math><msubsup><mi>C</mi><mi>L</mi><mo>*</mo></msubsup><mo>=</mo><msqrt><mfrac><mn>0,011</mn><mn>0,01507</mn></mfrac></msqrt><mo>=</mo><mn>0,854</mn></math>, <math><msub><mi>E</mi><mi>max</mi></msub><mo>=</mo><mn>38,8</mn></math>, <math><msub><mi>V</mi><mrow><mi>E</mi><mi>max</mi></mrow></msub><mo>=</mo><mn>23,9</mn><mtext>&nbsp;m/s</mtext></math>.<br>
+              • <strong>Assetto di minima potenza:</strong> <math><msubsup><mi>C</mi><mi>L</mi><mrow><mo>*</mo><mo>*</mo></mrow></msubsup><mo>=</mo><msqrt><mn>3</mn></msqrt><mo>×</mo><mn>0,854</mn><mo>=</mo><mn>1,48</mn></math> (se inferiore a <math><msub><mi>C</mi><mrow><mi>L</mi><mi>max</mi></mrow></msub></math>), <math><mi>V</mi><mo>=</mo><mfrac><msub><mi>V</mi><mrow><mi>E</mi><mi>max</mi></mrow></msub><mroot><mn>3</mn><mn>4</mn></mroot></mfrac><mo>=</mo><mn>18,2</mn><mtext>&nbsp;m/s</mtext></math>: l’aliante vola più lento e cabrato per massimizzare il tempo in aria.</p>
+            </div>
+          `
+        },
+
+        "modal-3": {
+          badge: "Sezione 3 • Raucci § 8–10 (pp. 8–12 stampate / pp. 9–13 PDF)",
+          title: "Dimostrazione dell’omotetia dell’odografa per W2 > W1, invarianti e variabili",
+          html: `
+            <div class="detail-block">
+              <h4>Passaggi dimostrativi completi (Raucci, eq. 17–18)</h4>
+              <p>Sulla curva odografa si riportano in ascissa <math><msub><mi>V</mi><mi>hor</mi></msub><mo>=</mo><mi>V</mi><mi>cos</mi><msub><mi>γ</mi><mi>d</mi></msub></math> e in ordinata (verso il basso) <math><msub><mi>v</mi><mi>d</mi></msub><mo>=</mo><mi>V</mi><mi>sin</mi><msub><mi>γ</mi><mi>d</mi></msub></math>. Dall’equilibrio tra la forza aerodinamica risultante <math><msub><mi>R</mi><mi>a</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>ρ</mi><msup><mi>V</mi><mn>2</mn></msup><mi>S</mi><msub><mi>C</mi><mi>R</mi></msub></math> (con <math><msub><mi>C</mi><mi>R</mi></msub><mo>=</mo><msqrt><mrow><msubsup><mi>C</mi><mi>L</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>C</mi><mi>D</mi><mn>2</mn></msubsup></mrow></msqrt></math>) e il peso <math><mi>W</mi></math>, fissato l’assetto (<math><msub><mi>C</mi><mi>L</mi></msub></math> costante, quindi <math><msub><mi>C</mi><mi>D</mi></msub></math>, <math><msub><mi>C</mi><mi>R</mi></msub></math>, <math><mi>E</mi></math> e <math><msub><mi>γ</mi><mi>d</mi></msub></math> invariati), per due pesi <math><msub><mi>W</mi><mn>1</mn></msub></math> e <math><msub><mi>W</mi><mn>2</mn></msub><mo>&gt;</mo><msub><mi>W</mi><mn>1</mn></msub></math> alla stessa quota (<math><mi>ρ</mi></math> costante) e superficie <math><mi>S</mi></math>:</p>
+              <div class="formula-box-rigorous">
+                <math display="block">
+                  <mrow>
+                    <msub><mi>V</mi><mn>1</mn></msub><mo>=</mo><msqrt><mrow><mfrac><mn>2</mn><mi>ρ</mi></mfrac><mfrac><msub><mi>W</mi><mn>1</mn></msub><mi>S</mi></mfrac><mfrac><mn>1</mn><msub><mi>C</mi><mi>R</mi></msub></mfrac></mrow></msqrt>
+                    <mspace width="1.5em"/>
+                    <msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><msqrt><mrow><mfrac><mn>2</mn><mi>ρ</mi></mfrac><mfrac><msub><mi>W</mi><mn>2</mn></msub><mi>S</mi></mfrac><mfrac><mn>1</mn><msub><mi>C</mi><mi>R</mi></msub></mfrac></mrow></msqrt>
+                    <mspace width="1.2em"/><mo>⇒</mo><mspace width="1.2em"/>
+                    <mfrac><msub><mi>V</mi><mn>2</mn></msub><msub><mi>V</mi><mn>1</mn></msub></mfrac><mo>=</mo><msqrt><mfrac><msub><mi>W</mi><mn>2</mn></msub><msub><mi>W</mi><mn>1</mn></msub></mfrac></msqrt><mo>=</mo><mi>k</mi>
+                  </mrow>
+                </math>
+              </div>
+              <p>Moltiplicando per <math><mi>cos</mi><msub><mi>γ</mi><mi>d</mi></msub></math> e <math><mi>sin</mi><msub><mi>γ</mi><mi>d</mi></msub></math> (che sono identici per i due pesi), ogni punto <math><mo>(</mo><msub><mi>V</mi><mrow><mi>hor</mi><mo>,</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>v</mi><mrow><mi>d</mi><mo>,</mo><mn>1</mn></mrow></msub><mo>)</mo></math> si porta in <math><mo>(</mo><mi>k</mi><msub><mi>V</mi><mrow><mi>hor</mi><mo>,</mo><mn>1</mn></mrow></msub><mo>,</mo><mi>k</mi><msub><mi>v</mi><mrow><mi>d</mi><mo>,</mo><mn>1</mn></mrow></msub><mo>)</mo></math>: è per definizione un’<strong>omotetia di centro l’origine</strong> <math><mi>O</mi><mo>(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>)</mo></math> e rapporto lineare <math><mi>k</mi><mo>=</mo><msqrt><mfrac><msub><mi>W</mi><mn>2</mn></msub><msub><mi>W</mi><mn>1</mn></msub></mfrac></msqrt></math>.</p>
+              <p><strong>Deduzione di cosa resta invariato vs cosa cambia in aria calma:</strong><br>
+              • <strong>Restano invariati:</strong> efficienza <math><msub><mi>E</mi><mn>2</mn></msub><mo>=</mo><msub><mi>E</mi><mn>1</mn></msub></math>, angolo di rampa <math><msub><mi>γ</mi><mrow><mi>d</mi><mn>2</mn></mrow></msub><mo>=</mo><msub><mi>γ</mi><mrow><mi>d</mi><mn>1</mn></mrow></msub></math> e distanza al suolo <math><msub><mi>R</mi><mn>2</mn></msub><mo>=</mo><msub><mi>R</mi><mn>1</mn></msub><mo>=</mo><mi>Δ</mi><mi>h</mi><mo>·</mo><mi>E</mi></math>.<br>
+              • <strong>Cambiano:</strong> velocità <math><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><mi>k</mi><msub><mi>V</mi><mn>1</mn></msub></math>, rateo di discesa <math><mo>|</mo><msub><mi>v</mi><mrow><mi>d</mi><mo>,</mo><mn>2</mn></mrow></msub><mo>|</mo><mo>=</mo><mi>k</mi><mo>|</mo><msub><mi>v</mi><mrow><mi>d</mi><mo>,</mo><mn>1</mn></mrow></msub><mo>|</mo></math> e tempo di discesa <math><msub><mi>t</mi><mn>2</mn></msub><mo>=</mo><mfrac><msub><mi>t</mi><mn>1</mn></msub><mi>k</mi></mfrac><mo>=</mo><msub><mi>t</mi><mn>1</mn></msub><msqrt><mfrac><msub><mi>W</mi><mn>1</mn></msub><msub><mi>W</mi><mn>2</mn></msub></mfrac></msqrt><mo>&lt;</mo><msub><mi>t</mi><mn>1</mn></msub></math>.</p>
+            </div>
+
+            <div class="worked-example">
+              <h5>Esempio numerico svolto</h5>
+              <p>Un aliante (<math><mi>S</mi><mo>=</mo><mn>10,5</mn><msup><mtext>&nbsp;m</mtext><mn>2</mn></msup></math>, <math><mi>E</mi><mo>=</mo><mn>38,8</mn></math>, <math><msub><mi>γ</mi><mi>d</mi></msub><mo>=</mo><mo>−</mo><mn>1,48</mn><mo>°</mo></math>) passa da <math><msub><mi>W</mi><mn>1</mn></msub><mo>=</mo><mn>3139</mn><mtext>&nbsp;N</mtext></math> (<math><mn>320</mn><mtext>&nbsp;kg</mtext></math>) a <math><msub><mi>W</mi><mn>2</mn></msub><mo>=</mo><mn>4520</mn><mtext>&nbsp;N</mtext></math> (<math><mn>460,8</mn><mtext>&nbsp;kg</mtext></math>, rapporto <math><mfrac><msub><mi>W</mi><mn>2</mn></msub><msub><mi>W</mi><mn>1</mn></msub></mfrac><mo>=</mo><mn>1,44</mn></math>). Il fattore omotetico è <math><mi>k</mi><mo>=</mo><msqrt><mn>1,44</mn></msqrt><mo>=</mo><mn>1,20</mn></math>. Per <math><mi>Δ</mi><mi>h</mi><mo>=</mo><mn>1000</mn><mtext>&nbsp;m</mtext></math> in aria calma: entrambi percorrono <math><mi>R</mi><mo>=</mo><mn>38,8</mn><mtext>&nbsp;km</mtext></math>, ma con <math><msub><mi>W</mi><mn>2</mn></msub></math> la velocità sale da <math><mn>23,95</mn><mtext>&nbsp;m/s</mtext></math> a <math><mn>28,74</mn><mtext>&nbsp;m/s</mtext></math>, il rateo passa da <math><mo>−</mo><mn>0,617</mn><mtext>&nbsp;m/s</mtext></math> a <math><mo>−</mo><mn>0,741</mn><mtext>&nbsp;m/s</mtext></math> e il tempo scende da <math><mn>27,0</mn><mtext>&nbsp;min</mtext></math> a <math><mn>22,5</mn><mtext>&nbsp;min</mtext></math>.</p>
+            </div>
+          `
+        },
+
+        "modal-4": {
+          badge: "Sezione 4 • Raucci § 11–13 (pp. 12–15 stampate / pp. 13–16 PDF)",
+          title: "Composizione vettoriale con il vento e sensibilità al peso",
+          html: `
+            <div class="detail-block">
+              <h4>Traslazione dell’origine sull’odografa e ruolo del carico alare</h4>
+              <p>In presenza di vento <math><msub><mover><mi>V</mi><mo>→</mo></mover><mi>w</mi></msub><mo>=</mo><mo>(</mo><msub><mi>u</mi><mi>w</mi></msub><mo>,</mo><msub><mi>w</mi><mi>w</mi></msub><mo>)</mo></math>, la velocità rispetto al suolo è <math><msub><mover><mi>V</mi><mo>→</mo></mover><mi>g</mi></msub><mo>=</mo><mover><mi>V</mi><mo>→</mo></mover><mo>+</mo><msub><mover><mi>V</mi><mo>→</mo></mover><mi>w</mi></msub></math> (Raucci, eq. 24–26):</p>
+              <div class="formula-box-rigorous">
+                <math display="block">
+                  <mrow>
+                    <mi>tan</mi><msubsup><mi>γ</mi><mi>d</mi><mi>w</mi></msubsup><mo>=</mo><mfrac><mrow><mi>V</mi><mi>sin</mi><msub><mi>γ</mi><mi>d</mi></msub><mo>+</mo><msub><mi>w</mi><mi>w</mi></msub></mrow><mrow><mi>V</mi><mi>cos</mi><msub><mi>γ</mi><mi>d</mi></msub><mo>+</mo><msub><mi>u</mi><mi>w</mi></msub></mrow></mfrac><mo>≃</mo><mfrac><mrow><mo>−</mo><mi>V</mi><mo>/</mo><mi>E</mi><mo>+</mo><msub><mi>w</mi><mi>w</mi></msub></mrow><mrow><mi>V</mi><mo>+</mo><msub><mi>u</mi><mi>w</mi></msub></mrow></mfrac>
+                    <mspace width="1.5em"/>
+                    <msup><mi>R</mi><mi>w</mi></msup><mo>=</mo><mo>−</mo><mfrac><mrow><mi>Δ</mi><mi>h</mi></mrow><mrow><mi>tan</mi><msubsup><mi>γ</mi><mi>d</mi><mi>w</mi></msubsup></mrow></mfrac>
+                  </mrow>
+                </math>
+              </div>
+              <p>Sull’odografa ciò corrisponde a traslare l’origine di <math><mo>−</mo><msub><mover><mi>V</mi><mo>→</mo></mover><mi>w</mi></msub></math>. Poiché il velivolo più pesante (<math><msub><mi>W</mi><mn>2</mn></msub><mo>&gt;</mo><msub><mi>W</mi><mn>1</mn></msub></math>) ha un’odografa dilatata (<math><msub><mi>V</mi><mn>2</mn></msub><mo>&gt;</mo><msub><mi>V</mi><mn>1</mn></msub></math>), la medesima traslazione del vento altera in misura minore l’angolo al suolo: <strong>con vento contrario (<math><msub><mi>u</mi><mi>w</mi></msub><mo>&lt;</mo><mn>0</mn></math>) il velivolo più pesante conserva maggiore autonomia</strong> (<math><msubsup><mi>R</mi><mn>2</mn><mi>w</mi></msubsup><mo>&gt;</mo><msubsup><mi>R</mi><mn>1</mn><mi>w</mi></msubsup></math>, Raucci § 13).</p>
+            </div>
+
+            <div class="worked-example">
+              <h5>Esempio numerico svolto (confronto con vento contrario <math><msub><mi>u</mi><mi>w</mi></msub><mo>=</mo><mo>−</mo><mn>10</mn><mtext>&nbsp;m/s</mtext></math>)</h5>
+              <p>Per <math><mi>Δ</mi><mi>h</mi><mo>=</mo><mn>1000</mn><mtext>&nbsp;m</mtext></math> e <math><mi>E</mi><mo>=</mo><mn>38,8</mn></math> contro un vento contrario <math><msub><mi>u</mi><mi>w</mi></msub><mo>=</mo><mo>−</mo><mn>10</mn><mtext>&nbsp;m/s</mtext></math>:<br>
+              • <strong>A vuoto (<math><msub><mi>V</mi><mn>1</mn></msub><mo>=</mo><mn>23,95</mn><mtext>&nbsp;m/s</mtext></math>):</strong> <math><msubsup><mi>R</mi><mn>1</mn><mi>w</mi></msubsup><mo>=</mo><mn>38,8</mn><mo>×</mo><mfrac><mrow><mn>23,95</mn><mo>−</mo><mn>10</mn></mrow><mn>23,95</mn></mfrac><mo>=</mo><mn>22,6</mn><mtext>&nbsp;km</mtext></math>.<br>
+              • <strong>Con zavorra (<math><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><mn>28,74</mn><mtext>&nbsp;m/s</mtext></math>):</strong> <math><msubsup><mi>R</mi><mn>2</mn><mi>w</mi></msubsup><mo>=</mo><mn>38,8</mn><mo>×</mo><mfrac><mrow><mn>28,74</mn><mo>−</mo><mn>10</mn></mrow><mn>28,74</mn></mfrac><mo>=</mo><mn>25,3</mn><mtext>&nbsp;km</mtext></math> (+2,7 km di penetrazione controvento).</p>
+            </div>
+          `
+        },
+
+        "modal-5": {
+          badge: "Sezione 5 • Raucci § 4, § 12–13 (pp. 5, 13–15 stampate)",
+          title: "Impiego della zavorra d’acqua nelle termiche forti e deboli",
+          html: `
+            <div class="detail-block">
+              <h4>Bilancio verticale in termica e velocità media di trasferimento</h4>
+              <p>In presenza di una corrente ascensionale verticale <math><msub><mi>w</mi><mi>w</mi></msub><mo>&gt;</mo><mn>0</mn></math>, l’aliante continua a scendere rispetto all’aria con rateo <math><msub><mi>v</mi><mi>d</mi></msub><mo>&lt;</mo><mn>0</mn></math>, quindi la velocità verticale netta rispetto al suolo è:</p>
+              <div class="formula-box-rigorous">
+                <math display="block">
+                  <mrow>
+                    <msub><mi>w</mi><mi>g</mi></msub><mo>=</mo><msub><mi>w</mi><mi>w</mi></msub><mo>+</mo><msub><mi>v</mi><mi>d</mi></msub><mo>=</mo><msub><mi>w</mi><mi>w</mi></msub><mo>−</mo><mo>|</mo><msub><mi>v</mi><mi>d</mi></msub><mo>|</mo>
+                  </mrow>
+                </math>
+              </div>
+              <p><strong>1. Termiche forti (<math><msub><mi>w</mi><mi>w</mi></msub></math> elevata) → Zavorra IMBARCATA (<math><msub><mi>W</mi><mn>2</mn></msub></math>):</strong><br>
+              L’aumento del rateo di discesa proprio dell’aliante (es. da <math><mn>0,58</mn><mtext>&nbsp;m/s</mtext></math> a <math><mn>0,70</mn><mtext>&nbsp;m/s</mtext></math>) riduce di pochissimo la salita netta dentro una termica da <math><mn>3,0</mn><mo>÷</mo><mn>4,0</mn><mtext>&nbsp;m/s</mtext></math>, mentre nella successiva planata di trasferimento consente di volare a una velocità <math><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><msub><mi>V</mi><mn>1</mn></msub><msqrt><mfrac><msub><mi>W</mi><mn>2</mn></msub><msub><mi>W</mi><mn>1</mn></msub></mfrac></msqrt></math> molto più alta a parità di efficienza <math><mi>E</mi></math>, alzando sensibilmente la velocità media di gara.</p>
+              <p><strong>2. Termiche deboli (<math><msub><mi>w</mi><mi>w</mi></msub></math> bassa) → Zavorra SCARICATA (<math><msub><mi>W</mi><mn>1</mn></msub></math>):</strong><br>
+              Quando le ascendenze sono deboli (es. <math><msub><mi>w</mi><mi>w</mi></msub><mo>=</mo><mn>0,7</mn><mo>÷</mo><mn>0,9</mn><mtext>&nbsp;m/s</mtext></math>), un rateo <math><mo>|</mo><msub><mi>v</mi><mrow><mi>d</mi><mo>,</mo><mn>2</mn></mrow></msub><mo>|</mo></math> elevato annullerebbe il guadagno di quota (<math><msub><mi>w</mi><mi>g</mi></msub><mo>≤</mo><mn>0</mn></math>). Scaricando l’acqua dai serbatoi alari l’odografa si contrae omoteticamente, minimizzando <math><mo>|</mo><msub><mi>v</mi><mi>d</mi></msub><mo>|</mo></math> e consentendo all’aliante di risalire anche nelle termiche deboli.</p>
+            </div>
+
+            <div class="worked-example">
+              <h5>Esempio numerico svolto (confronto salita in termica)</h5>
+              <p>Con <math><mo>|</mo><msub><mi>v</mi><mrow><mi>d</mi><mo>,</mo><mn>1</mn></mrow></msub><mo>|</mo><mo>=</mo><mn>0,58</mn><mtext>&nbsp;m/s</mtext></math> (a vuoto) e <math><mo>|</mo><msub><mi>v</mi><mrow><mi>d</mi><mo>,</mo><mn>2</mn></mrow></msub><mo>|</mo><mo>=</mo><mn>0,70</mn><mtext>&nbsp;m/s</mtext></math> (zavorrato, <math><mi>k</mi><mo>=</mo><mn>1,20</mn></math>):<br>
+              • <strong>Termica forte (<math><msub><mi>w</mi><mi>w</mi></msub><mo>=</mo><mn>3,20</mn><mtext>&nbsp;m/s</mtext></math>):</strong> salita netta <math><mn>2,62</mn><mtext>&nbsp;m/s</mtext></math> a vuoto contro <math><mn>2,50</mn><mtext>&nbsp;m/s</mtext></math> zavorrato (−4,6% in salita, ma <strong>+20% di velocità</strong> in planata).<br>
+              • <strong>Termica debole (<math><msub><mi>w</mi><mi>w</mi></msub><mo>=</mo><mn>0,75</mn><mtext>&nbsp;m/s</mtext></math>):</strong> con zavorra <math><msub><mi>w</mi><mi>g</mi></msub><mo>=</mo><mn>0,05</mn><mtext>&nbsp;m/s</mtext></math> (quota quasi ferma); scaricando l’acqua <math><msub><mi>w</mi><mi>g</mi></msub><mo>=</mo><mn>0,17</mn><mtext>&nbsp;m/s</mtext></math> (rateo di salita più che triplicato).</p>
+            </div>
+          `
+        }
+      };
+
+      /* ------------------------------------------------------------------------
+         2. GESTIONE MODALE ACCESSIBILE (ESC, FOCUS TRAP, RIPRISTINO FOCUS)
+         ------------------------------------------------------------------------ */
+      const modalBackdrop = document.getElementById("detail-modal");
+      const modalBadge = document.getElementById("modal-badge");
+      const modalTitle = document.getElementById("modal-title");
+      const modalBody = document.getElementById("modal-body-content");
+      const modalCloseBtn = document.getElementById("modal-close-btn");
+      let lastTriggerElement = null;
+
+      function openModal(modalId, triggerEl) {
+        const content = MODAL_DATA[modalId];
+        if (!content) return;
+        lastTriggerElement = triggerEl || document.activeElement;
+        modalBadge.textContent = content.badge;
+        modalTitle.textContent = content.title;
+        modalBody.innerHTML = content.html;
+        modalBackdrop.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        modalCloseBtn.focus();
+      }
+
+      function closeModal() {
+        if (modalBackdrop.getAttribute("aria-hidden") === "true") return;
+        modalBackdrop.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        if (lastTriggerElement && typeof lastTriggerElement.focus === "function") {
+          lastTriggerElement.focus();
+        }
+      }
+
+      document.querySelectorAll(".btn-expand").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openModal(btn.getAttribute("data-modal"), btn);
+        });
+      });
+
+      modalCloseBtn.addEventListener("click", closeModal);
+
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) {
+          closeModal();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (modalBackdrop.getAttribute("aria-hidden") === "false") {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            closeModal();
+          } else if (e.key === "Tab") {
+            const focusables = modalBackdrop.querySelectorAll(
+              'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+            );
+            if (focusables.length > 0) {
+              const first = focusables[0];
+              const last = focusables[focusables.length - 1];
+              if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+              } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+              }
+            }
+          }
+        }
+      });
+
+      /* ------------------------------------------------------------------------
+         3. SIMULATORE INTERATTIVO IN TEMPO REALE (ODOGRAFA, PESO, VENTO, TERMICHE)
+         ------------------------------------------------------------------------ */
+      const RHO = 1.225;
+      const G = 9.81;
+      const S_WING = 10.5;
+      const M_DRY = 320;
+      const CD0 = 0.011;
+      const AR = 24.0;
+      const OSWALD = 0.88;
+      const K_POLAR = 1 / (Math.PI * AR * OSWALD);
+
+      const sliderWeight = document.getElementById("slider-weight");
+      const sliderCl = document.getElementById("slider-cl");
+      const sliderThermal = document.getElementById("slider-thermal");
+      const sliderWind = document.getElementById("slider-wind");
+      const sliderAlt = document.getElementById("slider-alt");
+
+      const valWeight = document.getElementById("val-weight");
+      const valBallast = document.getElementById("val-ballast");
+      const valCl = document.getElementById("val-cl");
+      const valThermal = document.getElementById("val-thermal");
+      const valWind = document.getElementById("val-wind");
+      const valAlt = document.getElementById("val-alt");
+
+      const kpiScale = document.getElementById("kpi-scale");
+      const kpiWs = document.getElementById("kpi-ws");
+      const kpiInvariants = document.getElementById("kpi-invariants");
+      const kpiGamma = document.getElementById("kpi-gamma");
+      const kpiVel = document.getElementById("kpi-vel");
+      const kpiTime = document.getElementById("kpi-time");
+      const kpiVd = document.getElementById("kpi-vd");
+      const kpiNet = document.getElementById("kpi-net");
+      const svgChart = document.getElementById("hodograph-svg");
+
+      function cleanRound(val, decimals) {
+        const factor = Math.pow(10, decimals);
+        const r = Math.round(val * factor) / factor;
+        return Math.abs(r) < 1e-9 ? 0 : r;
+      }
+
+      function computeGlideState(massKg, cl) {
+        const weightN = massKg * G;
+        const ws = weightN / S_WING;
+        const cd = CD0 + K_POLAR * cl * cl;
+        const eff = cl / cd;
+        const cr = Math.sqrt(cl * cl + cd * cd);
+        const gammaRad = -Math.atan2(cd, cl);
+        const gammaDeg = (gammaRad * 180) / Math.PI;
+        const vAir = Math.sqrt((2 * ws) / (RHO * cr));
+        const vHorAir = vAir * Math.cos(gammaRad);
+        const vd = vAir * Math.sin(gammaRad);
+        return {
+          massKg,
+          weightN,
+          ws,
+          cl,
+          cd,
+          eff,
+          cr,
+          gammaRad,
+          gammaDeg,
+          vAir,
+          vHorAir,
+          vd
+        };
+      }
+
+      function updateSimulation() {
+        const mass = parseFloat(sliderWeight.value);
+        const cl = parseFloat(sliderCl.value);
+        const ww = parseFloat(sliderThermal.value);
+        const uw = parseFloat(sliderWind.value);
+        const dh = parseFloat(sliderAlt.value);
+
+        const ballast = mass - M_DRY;
+        const dryRef = computeGlideState(M_DRY, cl);
+        const current = computeGlideState(mass, cl);
+
+        const weightRatio = current.weightN / dryRef.weightN;
+        const scaleFactor = Math.sqrt(weightRatio);
+
+        valWeight.textContent = `${mass} kg (${Math.round(current.weightN)} N)`;
+        valBallast.textContent = ballast > 0 ? `+${ballast} kg` : "0 kg (a vuoto)";
+        valCl.textContent = cl.toFixed(2);
+        valThermal.textContent = `${ww > 0 ? "+" : ""}${ww.toFixed(1)} m/s`;
+        valWind.textContent = `${uw > 0 ? "+" : ""}${uw} m/s`;
+        valAlt.textContent = `${dh} m`;
+
+        const rangeCalmKm = (dh * current.eff) / 1000;
+        const timeCurrMin = dh / Math.abs(current.vd) / 60;
+        const timeDryMin = dh / Math.abs(dryRef.vd) / 60;
+
+        const vHorGround = current.vHorAir + uw;
+        const wGround = cleanRound(ww + current.vd, 2);
+        let rangeGroundText = "";
+        if (wGround >= 0) {
+          rangeGroundText = "Salita/Quota mantenuta";
+        } else if (vHorGround <= 0.1) {
+          rangeGroundText = "Rw ≤ 0 km (vento > Vhor)";
+        } else {
+          const rwKm = (dh * (vHorGround / Math.abs(wGround))) / 1000;
+          rangeGroundText = `Rw = ${cleanRound(rwKm, 1).toFixed(1)} km`;
+        }
+
+        kpiScale.textContent = `${cleanRound(scaleFactor, 2).toFixed(2)}×`;
+        kpiWs.textContent = `W/S: ${Math.round(current.ws)} N/m² (W2/W1 = ${cleanRound(weightRatio, 2).toFixed(2)})`;
+
+        kpiInvariants.textContent = `E = ${cleanRound(current.eff, 1).toFixed(1)} | R = ${cleanRound(rangeCalmKm, 1).toFixed(1)} km`;
+        kpiGamma.textContent = `γd = ${cleanRound(current.gammaDeg, 2).toFixed(2)}° (identico a W1)`;
+
+        kpiVel.textContent = `${cleanRound(current.vAir, 1).toFixed(1)} m/s (${Math.round(current.vAir * 3.6)} km/h)`;
+        kpiTime.textContent = `Tempo: ${cleanRound(timeCurrMin, 1).toFixed(1)} min (a vuoto: ${cleanRound(timeDryMin, 1).toFixed(1)} min)`;
+
+        kpiVd.textContent = `vd = ${cleanRound(current.vd, 2).toFixed(2)} m/s`;
+        kpiNet.textContent = `${rangeGroundText} | wg = ${wGround > 0 ? "+" : ""}${wGround.toFixed(2)} m/s`;
+
+        renderHodographSVG(mass, uw, ww, current, dryRef);
+      }
+
+      function renderHodographSVG(mass, uw, ww, current, dryRef) {
+        const ox = 160;
+        const oy = 85;
+        const scaleX = 5.8;
+        const scaleY = 58.0;
+
+        let pathDry = "";
+        let pathBallast = "";
+        const clMin = 0.25;
+        const clMax = 1.35;
+        const steps = 60;
+
+        for (let i = 0; i <= steps; i++) {
+          const c = clMin + ((clMax - clMin) * i) / steps;
+          const stDry = computeGlideState(M_DRY, c);
+          const stBal = computeGlideState(mass, c);
+
+          const x1 = ox + stDry.vHorAir * scaleX;
+          const y1 = oy + Math.abs(stDry.vd) * scaleY;
+          pathDry += (i === 0 ? `M ${x1.toFixed(1)} ${y1.toFixed(1)}` : ` L ${x1.toFixed(1)} ${y1.toFixed(1)}`);
+
+          const x2 = ox + stBal.vHorAir * scaleX;
+          const y2 = oy + Math.abs(stBal.vd) * scaleY;
+          pathBallast += (i === 0 ? `M ${x2.toFixed(1)} ${y2.toFixed(1)}` : ` L ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+        }
+
+        const oxWind = ox - uw * scaleX;
+        const oyWind = oy + ww * scaleY;
+
+        const pxCurr = ox + current.vHorAir * scaleX;
+        const pyCurr = oy + Math.abs(current.vd) * scaleY;
+
+        const pxDry = ox + dryRef.vHorAir * scaleX;
+        const pyDry = oy + Math.abs(dryRef.vd) * scaleY;
+
+        let gridSvg = "";
+        for (let vx = -20; vx <= 70; vx += 10) {
+          const gx = ox + vx * scaleX;
+          if (gx >= 20 && gx <= 620) {
+            gridSvg += `<line x1="${gx}" y1="15" x2="${gx}" y2="342" stroke="#ece6d8" stroke-width="1"/>`;
+            if (vx !== 0) {
+              gridSvg += `<text x="${gx}" y="${oy - 6}" font-size="10" fill="#5c6b77" text-anchor="middle">${vx}</text>`;
+            }
+          }
+        }
+        for (let vy = -1.0; vy <= 4.0; vy += 0.5) {
+          if (Math.abs(vy) < 0.01) continue;
+          const gy = oy + vy * scaleY;
+          if (gy >= 18 && gy <= 340) {
+            gridSvg += `<line x1="20" y1="${gy}" x2="620" y2="${gy}" stroke="#ece6d8" stroke-width="1"/>`;
+            gridSvg += `<text x="${ox - 6}" y="${gy + 3}" font-size="10" fill="#5c6b77" text-anchor="end">${(-vy).toFixed(1)}</text>`;
+          }
+        }
+
+        svgChart.innerHTML = `
+          ${gridSvg}
+          <line x1="20" y1="${oy}" x2="620" y2="${oy}" stroke="#424f5a" stroke-width="1.6"/>
+          <line x1="${ox}" y1="15" x2="${ox}" y2="342" stroke="#424f5a" stroke-width="1.6"/>
+
+          <text x="615" y="${oy - 8}" font-size="11" font-weight="bold" fill="#182026" text-anchor="end">Vhor [m/s] →</text>
+          <text x="${ox - 8}" y="336" font-size="11" font-weight="bold" fill="#182026" text-anchor="end">↓ vd [m/s]</text>
+
+          <path d="${pathDry}" fill="none" stroke="#6c7a86" stroke-width="2" stroke-dasharray="5,4"/>
+          <path d="${pathBallast}" fill="none" stroke="#184e77" stroke-width="3"/>
+          <line x1="${ox}" y1="${oy}" x2="${pxCurr.toFixed(1)}" y2="${pyCurr.toFixed(1)}" stroke="#1e6049" stroke-width="2"/>
+
+          ${(uw !== 0 || ww !== 0) ? `
+            <line x1="${oxWind.toFixed(1)}" y1="${oyWind.toFixed(1)}" x2="${pxCurr.toFixed(1)}" y2="${pyCurr.toFixed(1)}" stroke="#9e3d22" stroke-width="2" stroke-dasharray="4,3"/>
+            <circle cx="${oxWind.toFixed(1)}" cy="${oyWind.toFixed(1)}" r="4.5" fill="#9e3d22"/>
+            <text x="${oxWind.toFixed(1)}" y="${oyWind.toFixed(1) - 8}" font-size="10.5" font-weight="bold" fill="#9e3d22" text-anchor="middle">O' (vento/termica)</text>
+          ` : ""}
+
+          <circle cx="${ox}" cy="${oy}" r="4" fill="#182026"/>
+          <text x="${ox - 7}" y="${oy - 7}" font-size="11" font-weight="bold" fill="#182026">O</text>
+
+          <circle cx="${pxDry.toFixed(1)}" cy="${pyDry.toFixed(1)}" r="4.5" fill="#6c7a86" stroke="#ffffff" stroke-width="1"/>
+          <text x="${pxDry.toFixed(1)}" y="${pyDry.toFixed(1) - 9}" font-size="10" font-weight="bold" fill="#5c6b77" text-anchor="middle">P1 (W1)</text>
+
+          <circle cx="${pxCurr.toFixed(1)}" cy="${pyCurr.toFixed(1)}" r="6" fill="#184e77" stroke="#ffffff" stroke-width="1.5"/>
+          <text x="${pxCurr.toFixed(1) + 8}" y="${pyCurr.toFixed(1) + 4}" font-size="10.5" font-weight="bold" fill="#184e77">P2 (W2)</text>
+
+          <g transform="translate(365, 255)">
+            <rect x="0" y="0" width="250" height="78" rx="6" fill="#faf8f3" stroke="#dcd5c7"/>
+            <line x1="10" y1="18" x2="34" y2="18" stroke="#6c7a86" stroke-width="2" stroke-dasharray="4,3"/>
+            <text x="42" y="22" font-size="10.5" fill="#424f5a">Odografa W1 (320 kg a vuoto)</text>
+
+            <line x1="10" y1="38" x2="34" y2="38" stroke="#184e77" stroke-width="3"/>
+            <text x="42" y="42" font-size="10.5" fill="#182026" font-weight="bold">Odografa W2 (${mass} kg)</text>
+
+            <line x1="10" y1="58" x2="34" y2="58" stroke="#1e6049" stroke-width="2"/>
+            <text x="42" y="62" font-size="10.5" fill="#1e6049" font-weight="bold">Raggio omotetico (γd1 = γd2)</text>
+          </g>
+        `;
+      }
+
+      [sliderWeight, sliderCl, sliderThermal, sliderWind, sliderAlt].forEach((el) => {
+        el.addEventListener("input", updateSimulation);
+      });
+
+      document.getElementById("preset-calm").addEventListener("click", () => {
+        sliderWeight.value = 460;
+        sliderCl.value = 0.85;
+        sliderThermal.value = 0.0;
+        sliderWind.value = 0;
+        updateSimulation();
+      });
+
+      document.getElementById("preset-strong-thermal").addEventListener("click", () => {
+        sliderWeight.value = 540;
+        sliderCl.value = 0.85;
+        sliderThermal.value = 3.0;
+        sliderWind.value = -8;
+        updateSimulation();
+      });
+
+      document.getElementById("preset-weak-thermal").addEventListener("click", () => {
+        sliderWeight.value = 320;
+        sliderCl.value = 1.35;
+        sliderThermal.value = 0.8;
+        sliderWind.value = 0;
+        updateSimulation();
+      });
+
+      updateSimulation();
+
+      /* ------------------------------------------------------------------------
+         4. MINI-QUIZ DI VERIFICA
+         ------------------------------------------------------------------------ */
+      const QUIZ_QUESTIONS = [
+        {
+          q: "1. Passando dal peso W1 al peso W2 > W1 a parità di assetto (stesso CL) e di quota, quale trasformazione geometrica subisce la curva odografa?",
+          options: [
+            "Una traslazione rigida verso destra lungo l’asse delle velocità orizzontali.",
+            "Una dilatazione omotetica di centro l’origine O e rapporto lineare di scala √(W2 / W1).",
+            "Una rotazione attorno all’origine che aumenta l’angolo di planata γd."
+          ],
+          correct: 1,
+          explanation: "Corretto (Raucci, § 9, eq. 18): poiché V ∝ √W e γd resta costante, entrambe le coordinate (Vhor, vd) vengono moltiplicate per k = √(W2/W1), realizzando un’omotetia centrata nell’origine."
+        },
+        {
+          q: "2. Quali grandezze restano invariate al crescere del peso (W2 > W1) durante una planata stabilizzata in aria calma a parità di assetto?",
+          options: [
+            "Efficienza aerodinamica E, angolo di rampa γd e distanza percorsa al suolo R = Δh · E.",
+            "Velocità lungo la traiettoria V, rateo di discesa vd e tempo di volo t.",
+            "Solo la velocità verticale di discesa vd."
+          ],
+          correct: 0,
+          explanation: "Corretto (Raucci, § 3, § 6, § 9): l’efficienza dipende solo dall’assetto aerodinamico; di conseguenza γd = −1/E e R = Δh · E restano invariati, mentre aumentano V e |vd| e si riduce il tempo di discesa."
+        },
+        {
+          q: "3. Che differenza passa tra l’assetto di massima efficienza (Rmax) e l’assetto di minima potenza (tmax)?",
+          options: [
+            "Coincidono allo stesso coefficiente di portanza CL*.",
+            "L’assetto di minima potenza ha CL** = √3 · CL*, quindi richiede un assetto più cabrato e una velocità minore per minimizzare |vd|.",
+            "L’assetto di minima potenza richiede un assetto più picchiato e una velocità doppia."
+          ],
+          correct: 1,
+          explanation: "Corretto (Raucci, § 7.1–7.2): la massima efficienza si ottiene per CL* = √(CD0/k) (CDi = CD0), mentre il minimo rateo di discesa si ottiene per CL** = √(3·CD0/k) = √3·CL* (CDi = 3·CD0), volando più lenti."
+        },
+        {
+          q: "4. Perché in una giornata con termiche deboli (es. ww = +0,8 m/s) il pilota da gara scarica la zavorra d’acqua?",
+          options: [
+            "Perché scaricando l’acqua aumenta l’efficienza aerodinamica massima Emax dell’ala.",
+            "Perché riducendo il peso diminuisce il rateo di discesa proprio |vd|, consentendo all’aliante di salire rispetto al suolo (ww − |vd| > 0).",
+            "Perché la zavorra d’acqua aumenta la resistenza parassita CD0."
+          ],
+          correct: 1,
+          explanation: "Corretto (Raucci, § 5 e § 12): con termiche deboli l’obiettivo prioritario è minimizzare |vd| ∝ √(W/S) per poter guadagnare quota nella corrente ascensionale."
+        },
+        {
+          q: "5. Perché invece in una giornata di termiche forti (es. ww = +3,5 m/s) conviene volare con la zavorra d’acqua imbarcata?",
+          options: [
+            "Perché la leggera perdita di rateo netto in termica è ampiamente compensata dalla maggiore velocità di planata V2 = V1√(W2/W1) nei tratti di trasferimento a pari efficienza.",
+            "Perché in aria calma l’aliante zavorrato percorre il doppio dei chilometri.",
+            "Perché l’angolo di planata γd diventa più piccolo (più piatto) aumentando il peso."
+          ],
+          correct: 0,
+          explanation: "Corretto (Raucci, § 4, § 9, § 13): nelle termiche forti l’aliante sale comunque rapidamente; durante le planate di raccordo la zavorra permette velocità più elevate mantenendo intatta l’efficienza E e riducendo la sensibilità al vento contrario."
+        }
+      ];
+
+      const quizList = document.getElementById("quiz-list");
+      const quizScoreLabel = document.getElementById("quiz-score-label");
+      const btnResetQuiz = document.getElementById("btn-reset-quiz");
+      let userAnswers = new Array(QUIZ_QUESTIONS.length).fill(null);
+
+      function renderQuiz() {
+        quizList.innerHTML = "";
+        let correctCount = 0;
+
+        QUIZ_QUESTIONS.forEach((item, qIdx) => {
+          if (userAnswers[qIdx] === item.correct) correctCount++;
+
+          const card = document.createElement("div");
+          card.className = "quiz-question-card";
+
+          const title = document.createElement("p");
+          title.className = "quiz-q-title";
+          title.textContent = item.q;
+          card.appendChild(title);
+
+          const optsDiv = document.createElement("div");
+          optsDiv.className = "quiz-options";
+          optsDiv.setAttribute("role", "group");
+          optsDiv.setAttribute("aria-label", `Opzioni per la domanda ${qIdx + 1}`);
+
+          item.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "quiz-opt-btn";
+            btn.textContent = optText;
+
+            if (userAnswers[qIdx] !== null) {
+              btn.disabled = true;
+              if (optIdx === item.correct) {
+                btn.classList.add("correct");
+              } else if (optIdx === userAnswers[qIdx]) {
+                btn.classList.add("wrong");
+              }
+            }
+
+            btn.addEventListener("click", () => {
+              userAnswers[qIdx] = optIdx;
+              renderQuiz();
+            });
+
+            optsDiv.appendChild(btn);
+          });
+
+          card.appendChild(optsDiv);
+
+          const fb = document.createElement("div");
+          fb.className = "quiz-feedback";
+          fb.setAttribute("aria-live", "polite");
+
+          if (userAnswers[qIdx] !== null) {
+            const isOk = userAnswers[qIdx] === item.correct;
+            fb.classList.add("visible", isOk ? "ok" : "ko");
+            fb.textContent = (isOk ? "✓ Risposta esatta. " : "✕ Risposta non corretta. ") + item.explanation;
+          }
+
+          card.appendChild(fb);
+          quizList.appendChild(card);
+        });
+
+        quizScoreLabel.textContent = `Punteggio: ${correctCount} / ${QUIZ_QUESTIONS.length} risposte corrette`;
+      }
+
+      btnResetQuiz.addEventListener("click", () => {
+        userAnswers = new Array(QUIZ_QUESTIONS.length).fill(null);
+        renderQuiz();
+      });
+
+      renderQuiz();
+    })();
+  </script>
+</body>
+</html>
